@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SANS PATTERN MAKER — 내가 직접 샌즈가 되어 패턴을 만들고 깨기</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="soul-dot">♥</span>
+        <div>
+          <h1>SANS PATTERN MAKER</h1>
+          <p class="subtitle">내가 직접 샌즈가 되어 패턴 3종을 커스텀하고, 하트가 되어 클리어하기 (공격 불가)</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btn-mute" class="btn btn-ghost" title="사운드 켜기/끄기">🔊 사운드 ON</button>
+        <button id="btn-help" class="btn btn-ghost">❔ 조작 &amp; 규칙</button>
+        <button id="btn-play-main" class="btn btn-primary">▶ 내가 만든 패턴 플레이</button>
+      </div>
+    </header>
+
+    <!-- Main Content: Left = Battle Stage, Right = Sans Pattern Studio -->
+    <main class="workspace">
+      <!-- Battle Stage Column -->
+      <section class="stage-column">
+        <div class="stage-card">
+          <div class="stage-status-bar">
+            <div class="status-pill" id="mode-badge">🛠 에디터 미리보기</div>
+            <div class="status-info" id="pattern-progress-text">대기 중 — 오른쪽에서 패턴을 조합하고 플레이하세요</div>
+            <div class="stage-quick-btns">
+              <button id="btn-stop-battle" class="btn btn-sm btn-danger hidden">■ 중단 (ESC)</button>
+              <button id="btn-retry-battle" class="btn btn-sm btn-warn hidden">↻ 다시 도전 (R)</button>
+            </div>
+          </div>
+
+          <div class="canvas-wrapper">
+            <canvas id="battle-canvas" width="760" height="540"></canvas>
+
+            <!-- Overlay: Victory / Game Over / Idle Start -->
+            <div id="battle-overlay" class="battle-overlay hidden">
+              <div class="overlay-box">
+                <div id="overlay-icon" class="overlay-icon">♥</div>
+                <h2 id="overlay-title">CLEAR!</h2>
+                <p id="overlay-desc">내가 만든 모든 샌즈 패턴을 돌파했습니다!</p>
+                <div id="overlay-stats" class="overlay-stats"></div>
+                <div class="overlay-actions">
+                  <button id="btn-overlay-retry" class="btn btn-primary">↻ 다시 도전 (R)</button>
+                  <button id="btn-overlay-edit" class="btn btn-ghost">🛠 패턴 수정하기</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controls & Rules Footer under Canvas -->
+          <div class="controls-strip">
+            <div class="key-hints">
+              <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 또는 <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 이동 / 점프</span>
+              <span><kbd>Space</kbd> 점프</span>
+              <span><kbd>Shift</kbd> 정밀 저속 이동</span>
+              <span><kbd>R</kbd> 재도전</span>
+              <span><kbd>Esc</kbd> 중단</span>
+            </div>
+            <div class="rule-badges">
+              <span class="rule-badge red">⚔ 공격 불가</span>
+              <span class="rule-badge blue">⚡ 정반대 중력: -50 HP</span>
+              <span class="rule-badge cyan">💀 블래스터: 20 dmg / 0.2s 무적</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sans Pattern Studio Column -->
+      <aside class="studio-column" id="studio-panel">
+        <!-- Global Settings & Presets -->
+        <div class="panel-section">
+          <div class="section-header">
+            <h2>💀 샌즈 패턴 스튜디오</h2>
+            <div class="preset-row">
+              <select id="preset-select" class="select-input" title="프리셋 불러오기">
+                <option value="default3">프리셋: 3대 패턴 풀코스 (기본)</option>
+                <option value="gravity_hell">프리셋: 중력 반전 지옥</option>
+                <option value="blaster_rush">프리셋: 가스터 블래스터 러시</option>
+                <option value="sans22_marathon">프리셋: 샌즈전 22단계 풀파워</option>
+              </select>
+              <button id="btn-load-preset" class="btn btn-sm btn-ghost">불러오기</button>
+            </div>
+          </div>
+
+          <!-- Global Player Config -->
+          <div class="global-settings">
+            <label class="setting-item">
+              <span>플레이어 최대 HP</span>
+              <select id="setting-max-hp" class="select-input">
+                <option value="92">92 (원작 LV19)</option>
+                <option value="100" selected>100 (기본)</option>
+                <option value="150">150</option>
+                <option value="200">200</option>
+              </select>
+            </label>
+            <label class="setting-item">
+              <span>힐 아이템 (ITEM 키/버튼)</span>
+              <select id="setting-heal-items" class="select-input">
+                <option value="0" selected>0개 (순수 생존)</option>
+                <option value="1">1개 (+40 HP)</option>
+                <option value="2">2개 (+40 HP)</option>
+                <option value="3">3개 (+40 HP)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <!-- Add 3 Pattern Types -->
+        <div class="panel-section">
+          <div class="section-label">패턴 추가 (원하는 만큼 자유롭게 추가)</div>
+          <div class="add-pattern-grid">
+            <button class="add-card p1" data-add-type="gravity_bones">
+              <span class="add-badge">패턴 1</span>
+              <strong>중력 조정 &amp; 뼈 소환</strong>
+              <small>중력 쪽 벽에 뼈 소환 · 정반대 중력 50 dmg</small>
+            </button>
+            <button class="add-card p2" data-add-type="gaster_horizontal">
+              <span class="add-badge">패턴 2</span>
+              <strong>가스터 블래스터 (가로)</strong>
+              <small>입 벌려 레이저 발사 · 20 dmg / 0.2s 무적</small>
+            </button>
+            <button class="add-card p3" data-add-type="sans_phase22">
+              <span class="add-badge">패턴 3</span>
+              <strong>샌즈전 22단계 (전방향)</strong>
+              <small>모든 방향에서 차례대로 0.1초 단위 발사</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- Timeline / Sequence List -->
+        <div class="panel-section timeline-section">
+          <div class="section-header">
+            <span class="section-label">패턴 시퀀스 (<span id="sequence-count">0</span>개)</span>
+            <button id="btn-clear-all" class="btn btn-xs btn-ghost">전체 비우기</button>
+          </div>
+          <div id="sequence-list" class="sequence-list"></div>
+        </div>
+
+        <!-- Selected Pattern Inspector -->
+        <div class="panel-section inspector-section">
+          <div class="section-header">
+            <span class="section-label">선택한 패턴 세부 조정</span>
+            <button id="btn-test-single" class="btn btn-xs btn-accent">▶ 이 패턴만 테스트</button>
+          </div>
+          <div id="inspector-body" class="inspector-body">
+            <p class="empty-hint">위 목록에서 패턴을 선택하면 세부 옵션을 조정할 수 있습니다.</p>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="help-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>💀 게임 규칙 &amp; 조작 안내</h3>
+        <button id="btn-close-help" class="btn btn-xs btn-ghost">✕</button>
+      </div>
+      <div class="modal-body">
+        <ul>
+          <li><strong>1. 샌즈 패턴 제작:</strong> 오른쪽 스튜디오에서 3가지 패턴을 원하는 순서와 개수로 추가하고, 방향·속도·간격·스킨 등을 마음대로 조정하세요.</li>
+          <li><strong>2. 공격 불가:</strong> 플레이어(하트)는 샌즈를 공격할 수 없습니다. 만든 모든 패턴을 끝까지 버티면 클리어!</li>
+          <li><strong>3. 패턴 1 (중력 조정 &amp; 뼈 소환):</strong> 중력이 바뀐 벽 방향으로 뼈가 소환됩니다. <strong>현재 중력에서 정반대 방향(아래↔위, 왼쪽↔오른쪽)으로 중력이 조정되면 50 데미지</strong>를 입습니다!</li>
+          <li><strong>4. 패턴 2 (가스터 블래스터):</strong> 가로로 설치된 블래스터의 입이 벌어지며 레이저를 발사합니다. <strong>1대당 20 데미지, 피격 시 0.2초 무적</strong>이 적용됩니다.</li>
+          <li><strong>5. 패턴 3 (샌즈전 22단계):</strong> 모든 방향에서 0.1초(기본값) 단위로 블래스터가 차례대로 360° 회전하며 발사됩니다. 중앙을 돌며 피하세요!</li>
+          <li><strong>6. 하트 조작:</strong> <kbd>WASD</kbd> 또는 방향키로 이동/점프 (<kbd>Space</kbd> 점프 가능, <kbd>Shift</kbd> 저속 정밀 이동). 파란 하트일 때는 중력 반대 방향으로 점프하며, 키를 떼는 타이밍으로 점프 높이를 조절할 수 있습니다.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="src/sprites.js"></script>
+  <script defer src="src/audio.js"></script>
+  <script defer src="src/patterns.js"></script>
+  <script defer src="src/engine.js"></script>
+  <script defer src="src/editor.js"></script>
+  <script defer src="src/main.js"></script>
+</body>
+</html>
